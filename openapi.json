@@ -1,0 +1,64 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "Azure Infrastructure Deployment Tool",
+        "description": "Creates Azure resources through Terraform and Azure DevOps",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https: //fn-demo-agent-ai-tool-gxfah2d8hxehb0gu.centralindia-01.azurewebsites.net"
+        }
+    ],
+    "paths": {
+        "/api/DeployResource": {
+            "post": {
+                "operationId": "DeployResource",
+                "summary": "Deploy Azure Resource",
+                "description": "Generates Terraform, commits to Azure DevOps and triggers deployment pipeline",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeployRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Deployment started"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "DeployRequest": {
+                "type": "object",
+                "properties": {
+                    "resourceType": {
+                        "type": "string"
+                    },
+                    "resourceName": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "resourceGroup": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "resourceType",
+                    "resourceName",
+                    "location",
+                    "resourceGroup"
+                ]
+            }
+        }
+    }
+}
