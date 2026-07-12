@@ -1,64 +1,304 @@
 {
-    "openapi": "3.0.1",
-    "info": {
-        "title": "Azure Infrastructure Deployment Tool",
-        "description": "Creates Azure resources through Terraform and Azure DevOps",
-        "version": "1.0.0"
-    },
-    "servers": [
-        {
-            "url": "https: //fn-demo-agent-ai-tool-gxfah2d8hxehb0gu.centralindia-01.azurewebsites.net"
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Azure Infrastructure Deployment Tool",
+    "version": "2.0.0",
+    "description": "Conversational Azure infrastructure deployment APIs"
+  },
+  "servers": [
+    {
+      "url": "fn-agentic-ai-tool.azurewebsites.net"
+    }
+  ],
+  "paths": {
+    "/api/GetSubscriptions": {
+      "get": {
+        "operationId": "GetSubscriptions",
+        "summary": "Get Azure subscriptions",
+        "responses": {
+          "200": {
+            "description": "List of subscriptions"
+          }
         }
-    ],
-    "paths": {
-        "/api/DeployResource": {
-            "post": {
-                "operationId": "DeployResource",
-                "summary": "Deploy Azure Resource",
-                "description": "Generates Terraform, commits to Azure DevOps and triggers deployment pipeline",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/DeployRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Deployment started"
-                    }
-                }
+      }
+    },
+    "/api/GetResourceGroups": {
+      "post": {
+        "operationId": "GetResourceGroups",
+        "summary": "Get Resource Groups",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionRequest"
+              }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of resource groups"
+          }
         }
+      }
     },
-    "components": {
-        "schemas": {
-            "DeployRequest": {
+    "/api/GetLocations": {
+      "get": {
+        "operationId": "GetLocations",
+        "summary": "Get Azure Locations",
+        "responses": {
+          "200": {
+            "description": "List of locations"
+          }
+        }
+      }
+    },
+    "/api/GetServiceBusNamespaces": {
+      "post": {
+        "operationId": "GetServiceBusNamespaces",
+        "summary": "Get Service Bus Namespaces",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of namespaces"
+          }
+        }
+      }
+    },
+    "/api/DeployResource": {
+      "post": {
+        "operationId": "DeployResource",
+        "summary": "Deploy Azure Resource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeployRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deployment started"
+          }
+        }
+      }
+    },
+    "/api/GetDeploymentStatus": {
+      "post": {
+        "operationId": "GetDeploymentStatus",
+        "summary": "Get Deployment Status",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeploymentStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deployment status"
+          }
+        }
+      }
+    },
+    "/api/GetAppServicePlans": {
+      "post": {
+        "operationId": "GetAppServicePlans",
+        "summary": "Get available App Service Plans",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
                 "type": "object",
                 "properties": {
-                    "resourceType": {
-                        "type": "string"
-                    },
-                    "resourceName": {
-                        "type": "string"
-                    },
-                    "location": {
-                        "type": "string"
-                    },
-                    "resourceGroup": {
-                        "type": "string"
-                    }
+                  "subscriptionId": {
+                    "type": "string"
+                  },
+                  "resourceGroup": {
+                    "type": "string"
+                  }
                 },
                 "required": [
-                    "resourceType",
-                    "resourceName",
-                    "location",
-                    "resourceGroup"
+                  "subscriptionId",
+                  "resourceGroup"
                 ]
+              }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "App Service Plans"
+          }
         }
+      }
     }
+  },
+  "components": {
+    "schemas": {
+      "SubscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ]
+      },
+      "AppServicePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "AppServicePlanRequest": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string"
+          },
+          "resourceGroup": {
+            "type": "string"
+          }
+        }
+      },
+      "DeploymentStatusRequest": {
+        "type": "object",
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ]
+      },
+      "DeployRequest": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string"
+          },
+          "resourceGroup": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string",
+            "enum": [
+              "ResourceGroup",
+              "StorageAccount",
+              "FunctionApp",
+              "LogicApp",
+              "KeyVault",
+              "AppService",
+              "LogAnalyticsWorkspace",
+              "VirtualNetwork",
+              "Subnet",
+              "VirtualMachine",
+              "ServiceBusNamespace",
+              "ServiceBusQueue",
+              "ServiceBusTopic",
+              "EventHub",
+              "AKS",
+              "APIM"
+            ]
+          },
+          "resourceName": {
+            "type": "string",
+            "description": "Name of the resource being deployed. For Resource Group deployments, this is the Resource Group name."
+          },
+          "sku": {
+            "type": "string",
+            "description": "For Funtion App (Consumption, Standard, Premium) And for logic app (Standard, Consumption)"
+          },
+          "functionRuntime": {
+            "type": "string"
+          },
+          "serviceBusNamespace": {
+            "type": "string"
+          },
+          "queueName": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "vnetName": {
+            "type": "string"
+          },
+          "subnetName": {
+            "type": "string"
+          },
+          "addressSpace": {
+            "type": "string"
+          },
+          "addressPrefix": {
+            "type": "string"
+          },
+          "vmSize": {
+            "type": "string"
+          },
+          "osType": {
+            "type": "string"
+          },
+          "useExistingAppServicePlan": {
+            "type": "boolean",
+            "description": "true or false if user selects to use existing App Service Plan or New"
+          },
+          "apimSku": {
+            "type": "string"
+          },
+          "publisherName": {
+            "type": "string"
+          },
+          "publisherEmail": {
+            "type": "string"
+          },
+          "appServicePlanName": {
+            "type": "string",
+            "description": "App Service Plan in case user selects to use existing app service plan for function app, web app, app service and logic app standard"
+          }
+        },
+        "required": [
+          "resourceType"
+        ]
+      }
+    }
+  }
 }
